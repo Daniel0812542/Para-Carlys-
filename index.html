@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Navidad, Carlys</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-top: #09111e;
+      --bg-mid: #132238;
+      --bg-bottom: #1e314b;
+      --text-main: #eef4fc;
+      --text-soft: rgba(220, 234, 252, 0.78);
+      --glass-bg: rgba(15, 27, 45, 0.42);
+      --glass-border: rgba(215, 232, 255, 0.22);
+    }
+
+    body {
+      min-height: 100vh;
+      width: 100%;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+      padding: 24px 18px;
+    }
+
+    canvas#nightSky {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .moon-wrap {
+      position: fixed;
+      top: 7%;
+      right: 12%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .moon {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #ffffff 0%, #eaf2ff 55%, #c5d9f5 100%);
+      box-shadow:
+        0 0 35px 8px rgba(225, 238, 255, 0.55),
+        0 0 95px 30px rgba(176, 206, 248, 0.28),
+        0 0 180px 60px rgba(135, 178, 235, 0.16);
+      animation: moonBreathe 7s ease-in-out infinite;
+    }
+
+    @keyframes moonBreathe {
+      0%, 100% {
+        transform: scale(1);
+        filter: brightness(1);
+      }
+      50% {
+        transform: scale(1.03);
+        filter: brightness(1.08);
+      }
+    }
+
+    .horizon-glow {
+      position: fixed;
+      bottom: -15%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140vw;
+      height: 45vh;
+      background: radial-gradient(ellipse at center, rgba(164, 198, 240, 0.16) 0%, rgba(164, 198, 240, 0) 70%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 520px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 28px;
+      padding: 34px 28px 28px;
+      box-shadow:
+        0 20px 60px rgba(2, 8, 18, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      text-align: center;
+    }
+
+    .header-tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-bottom: 18px;
+      opacity: 0.9;
+    }
+
+    .letter {
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.32rem;
+      line-height: 1.55;
+      letter-spacing: 0.01em;
+    }
+
+    .phrase {
+      opacity: 0;
+      transform: translateY(12px);
+      filter: blur(4px);
+      transition: opacity 1.5s ease, transform 1.5s ease, filter 1.5s ease;
+    }
+
+    .phrase.visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .phrase.final {
+      font-size: 1.48rem;
+      font-style: italic;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(210, 229, 255, 0.45);
+      margin-top: 6px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .play-btn {
+      background: rgba(232, 242, 255, 0.16);
+      color: #f4f8ff;
+      border: 1px solid rgba(230, 242, 255, 0.4);
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 0 22px rgba(185, 212, 250, 0.18);
+    }
+
+    .play-btn:hover {
+      background: rgba(232, 242, 255, 0.26);
+      box-shadow: 0 0 28px rgba(200, 224, 255, 0.3);
+    }
+
+    .play-btn:active {
+      transform: scale(0.96);
+    }
+
+    .replay-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-soft);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    .replay-btn.show {
+      opacity: 0.85;
+      pointer-events: auto;
+    }
+
+    .spotify-wrap {
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 480px) {
+      .moon-wrap {
+        top: 5%;
+        right: 8%;
+      }
+      .moon {
+        width: 64px;
+        height: 64px;
+      }
+      .container {
+        padding: 28px 22px 24px;
+      }
+      .letter {
+        font-size: 1.2rem;
+        min-height: 240px;
+      }
+      .phrase.final {
+        font-size: 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="nightSky"></canvas>
+
+  <div class="moon-wrap">
+    <div class="moon"></div>
+  </div>
+  <div class="horizon-glow"></div>
+
+  <main class="container">
+    <p class="header-tag">♪ Lover Is a Day · Noche de Navidad</p>
+
+    <div class="letter" id="letterBox">
+      <p class="phrase">En el momento que decidiste decirme tus sentimientos por mí fue lo mejor que me pudo pasar este año y fue el mejor regalo que pudiste haberme dado.</p>
+      <p class="phrase">Esta Navidad será la mejor de muchos tiempos y será gracias a ti.</p>
+      <p class="phrase">Te amo mucho y espero nunca terminar esta relación contigo.</p>
+      <p class="phrase">Deseo que seas feliz y si en algún momento no lo eres yo me encargaré de hacerte feliz.</p>
+      <p class="phrase final">Te deseo una muy feliz Navidad, te amo mucho Carlys.</p>
+    </div>
+
+    <div class="controls">
+      <button class="play-btn" id="startBtn">▶ Mostrar mensaje</button>
+      <button class="replay-btn" id="replayBtn">↺ Ver mensaje de nuevo</button>
+    </div>
+
+    <div class="spotify-wrap">
+      <iframe
+        style="border-radius: 12px"
+        src="https://open.spotify.com/embed/track/1ucnuV88gFTfR3BalmznDk?theme=0"
+        width="100%"
+        height="152"
+        frameBorder="0"
+        allowfullscreen=""
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy">
+      </iframe>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('nightSky');
+    const ctx = canvas.getContext('2d');
+    let width, height, stars, motes;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    function initSky() {
+      stars = Array.from({ length: 85 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height * 0.8,
+        r: Math.random() * 1.6 + 0.4,
+        alpha: Math.random() * 0.7 + 0.25,
+        speed: Math.random() * 0.008 + 0.003,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      motes = Array.from({ length: 28 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 0.8,
+        vy: Math.random() * 0.28 + 0.08,
+        vx: (Math.random() - 0.5) * 0.18,
+        alpha: Math.random() * 0.28 + 0.08
+      }));
+    }
+
+    function drawSky(time) {
+      ctx.clearRect(0, 0, width, height);
+
+      for (const s of stars) {
+        const twinkle = s.alpha * (0.65 + 0.35 * Math.sin(time * s.speed + s.phase));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(235, 244, 255, ${twinkle})`;
+        ctx.fill();
+      }
+
+      for (const m of motes) {
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(210, 230, 255, ${m.alpha})`;
+        ctx.fill();
+
+        m.y -= m.vy;
+        m.x += m.vx;
+
+        if (m.y < -10) {
+          m.y = height + 10;
+          m.x = Math.random() * width;
+        }
+      }
+
+      requestAnimationFrame(drawSky);
+    }
+
+    window.addEventListener('resize', () => {
+      resize();
+      initSky();
+    });
+
+    resize();
+    initSky();
+    requestAnimationFrame(drawSky);
+
+    const startBtn = document.getElementById('startBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const phrases = Array.from(document.querySelectorAll('.phrase'));
+
+    let timeouts = [];
+
+    function revealPhrases() {
+      timeouts.forEach(t => clearTimeout(t));
+      timeouts = [];
+      phrases.forEach(p => p.classList.remove('visible'));
+      replayBtn.classList.remove('show');
+
+      const delays = [400, 5200, 8800, 12200, 16200];
+
+      phrases.forEach((phrase, index) => {
+        const t = setTimeout(() => {
+          phrase.classList.add('visible');
+          if (index === phrases.length - 1) {
+            replayBtn.classList.add('show');
+          }
+        }, delays[index] ?? index * 3500);
+        timeouts.push(t);
+      });
+    }
+
+    startBtn.addEventListener('click', () => {
+      revealPhrases();
+      startBtn.textContent = '✦ Reproduciendo mensaje';
+    });
+
+    replayBtn.addEventListener('click', () => {
+      revealPhrases();
+    });
+  </script>
+</body>
+</html>
